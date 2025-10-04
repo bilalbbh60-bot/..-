@@ -1,52 +1,101 @@
-<!DOCTYPE html><html lang="ar">
+<!DOCTYPE html>
+<html lang="ar">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FaceWaver — حرّك وجهك</title>
+  <meta charset="UTF-8">
+  <title>تحريك الوجه</title>
   <style>
-    body { margin:0; font-family: sans-serif; background: linear-gradient(135deg,#0f172a,#1e293b); color:white; text-align:center; }
-    h1 { font-size: 2rem; margin: 1rem; }
-    .controls { max-width:500px; margin: auto; text-align:left; }
-    .face-container { margin: 1rem auto; width:260px; height:260px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#222; }
-    img.face { width:100%; height:100%; object-fit:cover; }/* أنيميشن يشبه حركة رأس إنسان طبيعي */
-@keyframes face-human {
-  0%   { transform: translateX(-25px) rotate(-6deg) scale(1.01); }
-  20%  { transform: translateX(-10px) rotate(-3deg) scale(1); }
-  40%  { transform: translateX(20px) rotate(5deg) scale(1.02); }
-  60%  { transform: translateX(10px) rotate(3deg) scale(1.01); }
-  80%  { transform: translateX(-15px) rotate(-4deg) scale(0.99); }
-  100% { transform: translateX(-25px) rotate(-6deg) scale(1.01); }
-}
-
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #face-container {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid #fff;
+      transform-origin: center center;
+      animation: headTurn 4s infinite ease-in-out;
+    }
+    #face {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    @keyframes headTurn {
+      0% { transform: rotateY(0deg); }
+      25% { transform: rotateY(20deg); }
+      50% { transform: rotateY(0deg); }
+      75% { transform: rotateY(-20deg); }
+      100% { transform: rotateY(0deg); }
+    }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #444;
+      color: white;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #666;
+    }
   </style>
 </head>
 <body>
-  <h1>FaceWaver — حرّك وجهك كالبشر</h1>
-  <p>ارفع صورة وجه وسيتم قصّها بشكل دائري وتحريكها يميناً ويساراً بحركة طبيعية</p>  <div class="controls">
-    <label>اختر صورة:
-      <input type="file" id="fileInput" accept="image/*" />
-    </label><br><br><button id="toggle">إيقاف</button>
+  <h2>🚀 تحميل صورة وجه وتحريكها مثل البشر</h2>
+  <input type="file" id="upload" accept="image/*"><br><br>
 
-  </div>  <div class="face-container">
-    <img id="faceImg" class="face" style="animation: face-human 5s infinite ease-in-out;" />
-  </div>  <script>
-    const fileInput = document.getElementById('fileInput');
-    const faceImg = document.getElementById('faceImg');
-    const toggleBtn = document.getElementById('toggle');
+  <div id="face-container">
+    <img id="face" src="" alt="وجه">
+  </div>
 
-    let animating = true;
+  <div class="controls">
+    <button onclick="faster()">تسريع</button>
+    <button onclick="slower()">تبطيء</button>
+    <button onclick="toggle()">تشغيل/إيقاف</button>
+  </div>
 
-    fileInput.addEventListener('change', e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const url = URL.createObjectURL(f);
-      faceImg.src = url;
+  <script>
+    const upload = document.getElementById('upload');
+    const face = document.getElementById('face');
+    const container = document.getElementById('face-container');
+    let isPaused = false;
+
+    upload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        face.src = URL.createObjectURL(file);
+      }
     });
 
-    toggleBtn.addEventListener('click', () => {
-      animating = !animating;
-      faceImg.style.animation = animating ? 'face-human 5s infinite ease-in-out' : 'none';
-      toggleBtn.textContent = animating ? 'إيقاف' : 'تشغيل';
-    });
-  </script></body>
+    function faster() {
+      container.style.animationDuration = "2s";
+    }
+    function slower() {
+      container.style.animationDuration = "6s";
+    }
+    function toggle() {
+      if (isPaused) {
+        container.style.animationPlayState = "running";
+        isPaused = false;
+      } else {
+        container.style.animationPlayState = "paused";
+        isPaused = true;
+      }
+    }
+  </script>
+</body>
 </html>
